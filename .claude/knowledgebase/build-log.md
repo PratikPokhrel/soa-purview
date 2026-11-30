@@ -13,7 +13,9 @@ A record of what was built, in order, including what went wrong and how it was f
 | Entra users and groups | ✅ Done | 30 staff + 2 break-glass; dynamic groups; group-based licensing |
 | Sensitivity labels (12 labels, 3 groups) | ✅ Configured and tested | SoA-01, 02, 06, 07 Configured; SoA-04, 45 partly configured |
 | Label publishing policies (LP1, LP2, LP3, LP5) | ✅ Configured and tested | LP2/3/5 created in the Purview portal |
-| Container labels (Teams/SharePoint sites) | ⏳ Script ready, not run | `entra/03-Enable-ContainerLabels.ps1` |
+| Container labels (Teams/SharePoint sites) | ✅ Enabled | EnableMIPLabels = True, labels synced to Entra; "Groups & sites" scope now selectable (step 23d) |
+| SharePoint/OneDrive file labelling | ✅ Turned on (steps 23d, 23e) | EnableAIPIntegration and EnableSensitivityLabelforPDF set |
+| Engagement Restricted on Teams/sites | ✅ Configured and applied to a test team (step 23e) | SoA-18 |
 | Government-marking DLP | ⏳ Script ready, not run | `purview/02-New-GovMarkingDLP.ps1` (simulation mode) |
 | Retention labels, other DLP, auto-labelling, Information Barriers, IRM | ⏳ Not started | SoA build order §7 |
 | SoA | ✅ v0.2 | 8-framework model + ISO Annex A table |
@@ -115,6 +117,58 @@ A record of what was built, in order, including what went wrong and how it was f
 
 23b. **`Connect-SPOService` fails** with *"Unable to load DLL 'msalruntime'"* and *"No valid OAuth 2.0 authentication session exists"*. It fails both plainly and with `-ModernAuth $true -AuthenticationUrl …/organizations`. The SharePoint Online module tries to use the Windows sign-in broker (WAM), and the broker DLL is missing. **Next:** try `-UseSystemBrowser $true`, or turn the setting on from the Purview portal banner, then set `EnableAIPIntegration` and `EnableSensitivityLabelforPDF`.
 
+## 2026-11-30: Source control
+
+23c. **Project pushed to GitHub** (`PratikPokhrel/soa-purview`, branch `main`, commit `614d866`, 61 files). A `.gitignore` excludes env files, keys and `entra/out/`, so the initial-passwords CSV was never committed. A README was added.
+
+## 2026-11-30: Labels for files, groups and sites turned on
+
+23d. **Done manually.** The **Groups & sites** checkbox was greyed out in the label settings. The user turned the feature on in three steps, with the commands below run by hand in PowerShell, and confirmed it worked.
+
+    1. **Labels for files in SharePoint and OneDrive.** Use the Purview portal banner (Information Protection → Sensitivity labels → **Turn on now**) or PowerShell:
+       ```powershell
+       Install-Module Microsoft.Online.SharePoint.PowerShell -Scope CurrentUser
+       Connect-SPOService -Url https://pratik2-admin.sharepoint.com
+       Set-SPOTenant -EnableAIPIntegration $true
+       ```
+       This lets SharePoint and OneDrive open encrypted labelled files for co-authoring, search, DLP and eDiscovery.
+    2. **Labels for groups and sites in Entra ID.** This sets `EnableMIPLabels = True` in the tenant's `Group.Unified` directory setting:
+       ```powershell
+       Install-Module Microsoft.Graph.Beta -Scope CurrentUser
+       Connect-MgGraph -Scopes "Directory.ReadWrite.All"
+       $setting = Get-MgBetaDirectorySetting | Where-Object { $_.DisplayName -eq "Group.Unified" }
+       if (-not $setting) {
+           $templateId = (Get-MgBetaDirectorySettingTemplate | Where-Object { $_.DisplayName -eq "Group.Unified" }).Id
+           New-MgBetaDirectorySetting -BodyParameter @{ templateId = $templateId; values = @(@{ name = "EnableMIPLabels"; value = "True" }) }
+       } else {
+           Update-MgBetaDirectorySetting -DirectorySettingId $setting.Id -BodyParameter @{ values = @(@{ name = "EnableMIPLabels"; value = "True" }) }
+       }
+       (Get-MgBetaDirectorySetting | Where-Object { $_.DisplayName -eq "Group.Unified" }).Values   # verify
+       ```
+    3. **Sync the labels to Entra ID:**
+       ```powershell
+       Install-Module ExchangeOnlineManagement -Scope CurrentUser
+       Connect-IPPSSession -UserPrincipalName <admin UPN>
+       Execute-AzureAdLabelSync
+       ```
+
+    **Result:** the **Groups & sites** scope can now be selected on sub-labels. Label groups (parents) don't get a scope.
+
+    **Notes:**
+    - The guide the user followed says "Business Premium includes Entra ID P1". This tenant actually has M365 E5 / Entra ID P2 (no Business Premium), so the licensing requirement (P1 or higher) is met either way.
+    - The update in step 2 sends only `EnableMIPLabels`. Check the verify output to make sure other group settings, such as guest settings or the group-creation restriction, didn't change. `entra/03-Enable-ContainerLabels.ps1` does the same job but sends every existing value back unchanged; use it for any future change.
+    - `EnableSensitivityLabelforPDF` isn't set yet.
+
+## 2026-11-30: First container label applied
+
+23e. **Engagement Restricted extended to Teams and sites.** The user completed these steps:
+    1. In Purview → Sensitivity labels, edited **Confidential \ Engagement Restricted** and ticked the **Groups & sites** scope, with privacy **Private** and guest access **off**. The label was saved; the labels publishing it are unchanged.
+    2. Created a **test engagement team** and applied Engagement Restricted when creating it. The team is private, and guests can't be added.
+    3. Ran `Set-SPOTenant -EnableSensitivityLabelforPDF $true`, so PDFs in SharePoint and OneDrive can now carry labels.
+
+    **SoA-18** (labels for engagement Teams/sites) is now **Configured**.
+    **Evidence still to file:** a screenshot of the label's Groups & sites settings, a screenshot of the team showing the label and its Private setting, and the `Get-SPOTenant | Select EnableAIPIntegration, EnableSensitivityLabelforPDF` output. These go in `deliverables/evidence/`.
+
 ## Research and tooling (supporting)
 
 23. **Research pipeline.**
@@ -131,10 +185,9 @@ A record of what was built, in order, including what went wrong and how it was f
 
 ## Next steps
 
-1. Run `entra/03-Enable-ContainerLabels.ps1` (labels for Teams and SharePoint sites; SoA-18).
-2. Run `purview/02-New-GovMarkingDLP.ps1` (simulation mode; SoA-14, 46). If `lbl-gov-cleared` isn't found, create the policy in the portal.
-3. File evidence for the Configured rows in `deliverables/evidence/`: label and policy exports, and the test screenshots.
-4. Write the classification and handling policy (SoA-48), which completes ISO A.5.12/5.13.
-5. Retention labels and file plan (SoA-22–25).
-6. Main DLP policies (TFN, client data, Teams, Endpoint) and auto-labelling (SoA-03, 09–13).
-7. Finish `sensitivity-label-rationale.md` (verified research is ready).
+1. Run `purview/02-New-GovMarkingDLP.ps1` (simulation mode; SoA-14, 46). If `lbl-gov-cleared` isn't found, create the policy in the portal.
+2. File evidence for the Configured rows in `deliverables/evidence/`: label and policy exports, and the test screenshots.
+3. Write the classification and handling policy (SoA-48), which completes ISO A.5.12/5.13.
+4. Retention labels and file plan (SoA-22–25).
+5. Main DLP policies (TFN, client data, Teams, Endpoint) and auto-labelling (SoA-03, 09–13).
+6. Finish `sensitivity-label-rationale.md` (verified research is ready).
