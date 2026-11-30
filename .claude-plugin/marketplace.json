@@ -1,0 +1,11 @@
+{
+  "name": "infosec-lab",
+  "owner": { "name": "infosec-lab" },
+  "plugins": [
+    {
+      "name": "research",
+      "source": "./plugins/research",
+      "description": "/research: multi-agent cybersecurity research using the agents in .cursor/agents"
+    }
+  ]
+}

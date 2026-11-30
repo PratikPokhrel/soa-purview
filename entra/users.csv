@@ -1,0 +1,31 @@
+Alias,GivenName,Surname,JobTitle,Department,EmployeeType,IBSegment,Clearance,ManagerAlias,HireDate,LeaveDate,City,State
+mp.okafor,Grace,Okafor,Managing Partner,Firm Leadership,Full-time,Firmwide,,,2012-02-01,,Sydney,NSW
+aud.chen,Daniel,Chen,Audit Partner,Audit & Assurance,Full-time,Audit,,mp.okafor,2014-07-01,,Sydney,NSW
+aud.patel,Priya,Patel,Audit Manager,Audit & Assurance,Full-time,Audit,,aud.chen,2018-03-12,,Sydney,NSW
+aud.nguyen,Linh,Nguyen,Senior Auditor,Audit & Assurance,Full-time,Audit,,aud.patel,2021-02-01,,Sydney,NSW
+aud.brooks,Ethan,Brooks,Graduate Auditor,Audit & Assurance,Full-time,Audit,,aud.patel,2026-02-02,,Sydney,NSW
+aud.silva,Mariana,Silva,Audit Senior,Audit & Assurance,Part-time,Audit,,aud.patel,2019-08-19,,Melbourne,VIC
+aud.walker,Jack,Walker,Audit Associate (Seasonal),Audit & Assurance,Casual,Audit,,aud.patel,2026-07-01,2027-03-31,Sydney,NSW
+tax.robinson,Sarah,Robinson,Tax Partner,Tax,Full-time,Tax,,mp.okafor,2013-05-06,,Melbourne,VIC
+tax.kaur,Harpreet,Kaur,Tax Manager,Tax,Full-time,Tax,,tax.robinson,2017-10-02,,Melbourne,VIC
+tax.murphy,Liam,Murphy,Tax Accountant,Tax,Full-time,Tax,,tax.kaur,2022-01-17,,Melbourne,VIC
+tax.yamamoto,Aiko,Yamamoto,Tax Accountant,Tax,Part-time,Tax,,tax.kaur,2020-04-14,,Brisbane,QLD
+tax.ali,Omar,Ali,Tax Assistant (Seasonal),Tax,Casual,Tax,,tax.kaur,2026-07-01,2026-12-19,Melbourne,VIC
+deal.fischer,Thomas,Fischer,Corporate Finance Partner,Advisory - Deals,Full-time,Deals,,mp.okafor,2015-09-01,,Sydney,NSW
+deal.obrien,Chloe,O'Brien,Corporate Finance Manager,Advisory - Deals,Full-time,Deals,,deal.fischer,2019-06-03,,Sydney,NSW
+deal.huang,Kevin,Huang,Deals Analyst,Advisory - Deals,Full-time,Deals,,deal.obrien,2024-02-05,,Sydney,NSW
+deal.morris,Rachel,Morris,Valuations Specialist (Contract),Advisory - Deals,Contractor,Deals,,deal.obrien,2026-09-01,2027-02-28,Sydney,NSW
+ra.thompson,Michael,Thompson,Director - Government Advisory,Risk Advisory,Full-time,Advisory,NV1,mp.okafor,2016-11-07,,Canberra,ACT
+ra.wilson,Emma,Wilson,Senior Consultant,Risk Advisory,Full-time,Advisory,Baseline,ra.thompson,2021-05-24,,Canberra,ACT
+ra.ahmed,Zara,Ahmed,Consultant,Risk Advisory,Part-time,Advisory,Baseline,ra.thompson,2023-03-06,,Canberra,ACT
+ra.kowalski,Peter,Kowalski,Cyber Security Consultant (Contract),Risk Advisory,Contractor,Advisory,Baseline,ra.thompson,2026-08-03,2027-01-29,Canberra,ACT
+bso.martin,Olivia,Martin,Business Services Manager,Business Services & Outsourcing,Full-time,BSO,,mp.okafor,2018-01-15,,Brisbane,QLD
+bso.tran,Minh,Tran,Bookkeeper,Business Services & Outsourcing,Part-time,BSO,,bso.martin,2022-09-12,,Brisbane,QLD
+bso.evans,Sophie,Evans,Payroll Officer,Business Services & Outsourcing,Casual,BSO,,bso.martin,2025-11-03,2026-12-31,Brisbane,QLD
+risk.campbell,Andrew,Campbell,AML/CTF Compliance Officer,Risk & Compliance,Full-time,Firmwide,,mp.okafor,2020-06-29,,Sydney,NSW
+risk.lee,Hannah,Lee,General Counsel & Privacy Officer,Risk & Compliance,Full-time,Firmwide,,mp.okafor,2017-02-20,,Sydney,NSW
+it.singh,Arjun,Singh,Head of IT & Security,IT & Security,Full-time,Firmwide,Baseline,mp.okafor,2016-04-04,,Sydney,NSW
+it.baker,Jessica,Baker,Security Analyst,IT & Security,Full-time,Firmwide,Baseline,it.singh,2023-08-14,,Sydney,NSW
+hr.davies,Rebecca,Davies,HR Manager,Human Resources,Full-time,Firmwide,,mp.okafor,2019-03-18,,Sydney,NSW
+hr.costa,Lucas,Costa,HR Advisor,Human Resources,Part-time,Firmwide,,hr.davies,2024-05-06,,Sydney,NSW
+fin.white,Matthew,White,Finance Manager,Finance,Full-time,Firmwide,,mp.okafor,2018-10-08,,Sydney,NSW

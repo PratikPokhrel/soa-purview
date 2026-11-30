@@ -1,0 +1,5 @@
+{
+  "name": "research",
+  "version": "0.1.0",
+  "description": "/research: multi-agent cybersecurity research - parallel scouts, a verifier and a reviewer loaded from the project's .cursor/agents, producing a cited REPORT.md and NOTES.md evidence log"
+}
